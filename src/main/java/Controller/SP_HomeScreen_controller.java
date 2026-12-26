@@ -20,7 +20,7 @@ public class SP_HomeScreen_controller {
 
     @FXML private void SignIn() throws IOException
     {
-        //work on making the buttion ether: disappear, change text
+        //work on making the button ether: disappear, change text
         //to say log out, or make it null;
         SignInButton.setVisible(false);
 

@@ -3,7 +3,7 @@ use SmartyParty;
 create table if not exists player(
     id INT PRIMARY KEY AUTO_INCREMENT,
     username VARCHAR(50),
-    password VARCHAR(250),
+    password_hash VARCHAR(255),
     score INT
 );
 

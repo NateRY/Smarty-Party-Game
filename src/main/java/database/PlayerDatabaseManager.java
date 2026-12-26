@@ -5,6 +5,8 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.sql.*;
+import org.mindrot.jbcrypt.BCrypt;
 
 public class PlayerDatabaseManager {
     //Database Access Object
@@ -51,6 +53,7 @@ public class PlayerDatabaseManager {
     public static boolean CreatePlayer(String username, String password) {
 
         if(verifylogin(username, password)){return false;}
+
 
 
         String loginStatement = "INSERT INTO player (username, password) VALUES (?, ?)";
