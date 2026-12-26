@@ -71,6 +71,8 @@ public class SP_Login_controller {
             return false;
         }
         else if (getUsername().length() < 4){
+            //checks the length of the username
+
             loginFeedbackLabel.setText(loginFeedbackLabel.getText() +  "\nUsername is too short!");
             usernameField.setText("");
             setUsername();
@@ -102,11 +104,17 @@ public class SP_Login_controller {
            return;
        }
 
+
+       //sets the username and password before sending it to
+       //the database connector
        setUsername();
        setPassword();
 
+
+       //Tries to find the user in Database
         logStatues = PlayerDatabaseManager.verifylogin(getUsername(), getPassword());
 
+        //Meant for debugging
        System.out.println("Current logStatues: " + logStatues);
 
 
@@ -123,9 +131,12 @@ public class SP_Login_controller {
             System.out.println("This is current User: " + getUsername());
 
             try{
+                //empties password, so it is not stored in anywhere
+                //but the database
                 password = "";
                 setUsername();
-                goHome();
+
+                goHome(); //returns user to Home scene
 
             } catch (IOException e) {
                 e.printStackTrace();
@@ -176,8 +187,9 @@ public class SP_Login_controller {
 
 
 
-        //Try to create new user account
+        // If false account exist, else new account was created
         logStatues = PlayerDatabaseManager.CreatePlayer(getUsername(),getPassword());
+
 
         if(!logStatues) {
 
