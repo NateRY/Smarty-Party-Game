@@ -30,3 +30,5 @@ subject VARCHAR(20)
 );
 
 ALTER TABLE question ADD CONSTRAINT unique_question UNIQUE(question);
+
+ALTER  TABLE player ADD CONSTRAINT unique_player_name UNIQUE(username);

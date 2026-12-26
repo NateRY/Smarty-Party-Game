@@ -11,9 +11,13 @@ import java.sql.Connection;
 
 public class Gamer_Luncher extends Application {
 
+    //Start and loads the game
     @Override
     public void start(Stage primarystage) throws IOException {
 
+
+
+        // trys to connect database to current game launcher
         Connection conn = DatabaseManager.connect();
         if (conn != null) {
             System.out.println("Connected to database.");

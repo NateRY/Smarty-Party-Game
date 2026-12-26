@@ -30,6 +30,7 @@ public class SP_Login_controller {
             loginFeedbackLabel.setTextFill(Color.RED);
             loginFeedbackLabel.setVisible(true);
 
+            System.out.println("Current logStatues: " + logStatues);
             System.out.println("Fill all the fields");
 
         }
@@ -38,15 +39,16 @@ public class SP_Login_controller {
 
 
 
-    String setUsername() {
+    // Simple setter function for Username and password
+    void setUsername() {
         username = usernameField.getText();
-        return username;
     }
-    String setPassword() {
+    void setPassword() {
         password = pswField.getText();
-        return password;
     }
 
+
+    // Simple getter function for Username and password
     String getUsername() {
         return username;
     }
@@ -56,19 +58,56 @@ public class SP_Login_controller {
 
 
 
+    boolean checkInputLength() {
+        //Is a boolean to be used in login and account creation functions
+
+        //checks the length of password string
+        if (getPassword().length() < 8) {
+            loginFeedbackLabel.setText("Password must be at least 8 characters long.");
+            loginFeedbackLabel.setVisible(true);
+            loginFeedbackLabel.setTextFill(Color.RED);
+            pswField.setText("");
+            setPassword();
+            return false;
+        }
+        else if (getUsername().length() < 4){
+            loginFeedbackLabel.setText(loginFeedbackLabel.getText() +  "\nUsername is too short!");
+            usernameField.setText("");
+            setUsername();
+            pswField.setText("");
+            setPassword();
+            return false;
+        }
+        return true;
+    }
+
+
+
+
+
+
+
+
 
    @FXML public void LoginCheck() {
-        //if return 'logStatues' is true then the visibility will turn
-        //to a success
+        //if return 'logStatues' is true then
+        // the visibility will turn to a success
+       if (usernameField.getText().equals("") || pswField.getText().equals("")) {
+           loginFeedbackLabel.setText("Please fill all the fields " +
+                   "\nPassword must be at least 8 characters long.");
+           loginFeedbackLabel.setVisible(true);
+           loginFeedbackLabel.setTextFill(Color.RED);
+
+           System.out.println("Fill all the fields");
+           return;
+       }
 
        setUsername();
        setPassword();
 
-
-
         logStatues = PlayerDatabaseManager.verifylogin(getUsername(), getPassword());
 
-        System.out.println(logStatues);
+       System.out.println("Current logStatues: " + logStatues);
 
 
         if(!logStatues) {
@@ -86,8 +125,8 @@ public class SP_Login_controller {
             try{
                 password = "";
                 setUsername();
-
                 goHome();
+
             } catch (IOException e) {
                 e.printStackTrace();
             }
@@ -99,40 +138,65 @@ public class SP_Login_controller {
     }
 
 
-    public void CreateNewPlayer() {
+    @FXML public void CreateNewPlayer() {
 
-        if (usernameField.getText().equals("") || pswField.getText().equals("")) {
-            loginFeedbackLabel.setText("Please fill all the fields");
+        // Prevents empty login
+        if (usernameField.getText().isEmpty() || pswField.getText().isEmpty()) {
+            loginFeedbackLabel.setText("Please fill all the fields " +
+                    "\nPassword must be at least 8 characters long.");
             loginFeedbackLabel.setVisible(true);
             loginFeedbackLabel.setTextFill(Color.RED);
 
             System.out.println("Fill all the fields");
+            return;
         }
 
 
         setUsername();
         setPassword();
 
+        //Checks length and existence of input
+        if(!checkInputLength()) {return;}
 
-        PlayerDatabaseManager.CreatePlayer(getUsername(),getPassword());
+        //Checks if login account already exist
+        logStatues = PlayerDatabaseManager.verifylogin(getUsername(), getPassword());
 
-        if(logStatues == false) {
+
+        //If account exist then tell user to login
+        if(logStatues){
+            loginFeedbackLabel.setText("Profile already exists! Please login.");
+            loginFeedbackLabel.setTextFill(Color.RED);
+            loginFeedbackLabel.setVisible(true);
+            logStatues = false;
+            System.out.println("Current logStatues: " + logStatues);
+            return;
+        }
+
+
+
+
+
+        //Try to create new user account
+        logStatues = PlayerDatabaseManager.CreatePlayer(getUsername(),getPassword());
+
+        if(!logStatues) {
 
             loginFeedbackLabel.setVisible(logStatues);
         }else
         {
             loginFeedbackLabel.setTextFill(Color.GREEN);
-            loginFeedbackLabel.setText("Login Successfully");
+            loginFeedbackLabel.setText("Successfully Created Account");
             loginFeedbackLabel.setVisible(true);
             System.out.println("This is current User: " + getUsername());
 
-        }
 
+        }
 
     }
 
 
 
+    //This sends the user back to the home screen
     @FXML public void goHome() throws IOException {
         Scene_Controller.setRoot("SP_HomeScreen");
     }

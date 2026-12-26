@@ -4,6 +4,7 @@ package database;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
+import java.sql.SQLException;
 
 public class PlayerDatabaseManager {
     //Database Access Object
@@ -14,17 +15,20 @@ public class PlayerDatabaseManager {
 
     public static boolean verifylogin(String username, String password) {
 
-        if( username.equals("") || password.equals("") ) {return  false;}
+        // Checks if ether username or password is empty
+        if(username.isEmpty() || password.isEmpty()) {return  false;}
 
 
 
-        String loginStatment = "SELECT * FROM player WHERE username = ? AND password = ?";
+        String loginStatement = "SELECT * FROM player WHERE username = ? AND password = ?";
+        // Idea for password hashing
+        //String loginStatement = "SELECT id, password_hash FROM player WHERE username = ?";
 
 
         try{
 
 
-            PreparedStatement statement = conn.prepareStatement(loginStatment);
+            PreparedStatement statement = conn.prepareStatement(loginStatement);
 
             statement.setString(1, username);
             statement.setString(2, password);
@@ -49,15 +53,15 @@ public class PlayerDatabaseManager {
         if(verifylogin(username, password)){return false;}
 
 
-        String loginStatment = "INSERT INTO player (username, password) VALUES (?, ?)";
+        String loginStatement = "INSERT INTO player (username, password) VALUES (?, ?)";
 
 
         try{
 
-            PreparedStatement statement = conn.prepareStatement(loginStatment);
+            PreparedStatement statement = conn.prepareStatement(loginStatement);
 
             statement.setString(1, username);
-            statement.setString(2, username);
+            statement.setString(2, password);
 
             int row =  statement.executeUpdate();
 
@@ -104,9 +108,32 @@ public class PlayerDatabaseManager {
 
 
     public static boolean UpdatePlayer(String username, int id) {
-        //this function will update Player account at the end of each round
+        //This function will update Player account at the end of each round
 
         return false;
+    }
+
+
+    public static boolean DeletePlayer(String username, int id) {
+        //This will be used to delete players form the database
+
+
+        return false;
+    }
+
+
+
+    public static boolean clearDatabaseTable() {
+        // Clears the ENTIRE TABLE. Use only for Software development!
+
+        String sql = "TRUNCATE TABLE player";
+
+        try (PreparedStatement ps = conn.prepareStatement(sql)) {
+            int rowsDeleted = ps.executeUpdate();
+            return rowsDeleted > 0;
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
     }
 
 
